@@ -2,7 +2,8 @@ import streamlit as st
 
 from app.tutoring.course_manager import (
     get_current_topic,
-    advance_topic
+    advance_topic,
+    get_topic_objectives
 )
 
 
@@ -20,6 +21,21 @@ def render_course_ui():
     st.info(
         f"Current Topic: {current_course_topic}"
     )
+
+    objectives = get_topic_objectives(
+        current_course_topic
+    )
+
+    with st.expander(
+        "🎯 Learning Objectives",
+         expanded=True
+    ):
+
+        for objective in objectives:
+
+            st.markdown(
+                f"- {objective}"
+            )
 
     progress_value = (
         st.session_state.course_progress + 1

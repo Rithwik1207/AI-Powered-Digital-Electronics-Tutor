@@ -1,0 +1,61 @@
+[
+    {
+        "id": 1,
+        "category": "conceptual",
+        "query": "What is Boolean Algebra?"
+    },
+
+    {
+        "id": 2,
+        "category": "conceptual",
+        "query": "Why are logic gates important?"
+    },
+
+    {
+        "id": 3,
+        "category": "technical",
+        "query": "Explain setup time and hold time."
+    },
+
+    {
+        "id": 4,
+        "category": "technical",
+        "query": "What causes metastability?"
+    },
+
+    {
+        "id": 5,
+        "category": "problem_solving",
+        "query": "Simplify A'B + AB."
+    },
+
+    {
+        "id": 6,
+        "category": "course",
+        "query": "Teach me Boolean Algebra."
+    },
+
+    {
+        "id": 7,
+        "category": "followup",
+        "query": "Can you explain that more simply?"
+    },
+
+    {
+        "id": 8,
+        "category": "visual",
+        "query": "Show me a flip-flop timing diagram."
+    },
+
+    {
+        "id": 9,
+        "category": "retrieval",
+        "query": "What is clock skew?"
+    },
+
+    {
+        "id": 10,
+        "category": "retrieval",
+        "query": "Difference between SRAM and DRAM."
+    }
+]

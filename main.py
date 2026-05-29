@@ -1,15 +1,65 @@
+"""
+=========================================================
+APPLICATION ORCHESTRATOR
+=========================================================
+
+Purpose:
+--------
+Main entry point for the AI-Powered Digital Electronics
+Tutoring System.
+
+Responsibilities:
+-----------------
+- Streamlit UI rendering
+- User interaction handling
+- Conversational routing
+- Retrieval pipeline orchestration
+- Prompt construction
+- LLM inference
+- Course management integration
+- Quiz integration
+
+High-Level Flow:
+----------------
+
+User Query
+    ↓
+Intent Detection
+    ↓
+Retrieval Pipeline
+    ↓
+Context Orchestration
+    ↓
+Prompt Construction
+    ↓
+LLM Generation
+    ↓
+Response Rendering
+
+Course Mode:
+------------
+
+Course Topic
+    ↓
+Lesson Generation
+    ↓
+Lesson-Aware Quiz
+    ↓
+Feedback
+    ↓
+Progression
+
+Project Role:
+-------------
+Top-Level Application Controller
+
+=========================================================
+"""
 import streamlit as st
 import os
+import app.retrieval.retrieval_logger
 from groq import Groq
 from dotenv import load_dotenv
-from app.retrieval.hybrid_search import retrieve_context
-from app.tutoring.intent_router import (
-    normalize_query,
-    detect_intent,
-    detect_complexity,
-    is_followup,
-    is_valid_topic
-    )
 from app.tutoring.prompts import (
     build_clarification_prompt,
     build_system_prompt
@@ -17,11 +67,10 @@ from app.tutoring.prompts import (
 from app.config.settings import (
     PAGE_TITLE,
     APP_TITLE,
-    LLM_MODEL,
+    GENERATION_MODEL,
     LLM_TEMPERATURE,
-    CLARIFICATION_TEMPERATURE,
-    QUERY_REWRITE_TEMPERATURE
-    )
+    CLARIFICATION_TEMPERATURE
+)
 from app.tutoring.course_manager import (
     get_current_topic,
     )
@@ -47,7 +96,22 @@ from app.retrieval.retrieval_pipeline import (
 from app.core.helpers import (
     reconstruct_followup_query
     )
-
+from app.tutoring.tutoring_mode import (
+    detect_tutoring_mode
+)
+from app.tutoring.reasoning_scaffold import (
+    build_reasoning_scaffold
+)
+from app.core.memory import (
+    extract_user_name,
+    update_recent_topics,
+    update_weak_topics,
+    update_conversation_memory,
+    build_memory_context
+)
+from app.tutoring.intent_router import (
+    detect_intent
+)
 # --- 1. System Initialization ---
 load_dotenv()
 st.set_page_config(page_title=PAGE_TITLE, layout="centered")
@@ -92,12 +156,26 @@ if st.session_state.course_mode:
 
         st.session_state.is_course_generation = True
 
-        st.session_state.pending_course_query = (
+        st.session_state.course_instruction = (
+            f"Teach the first lesson of {current_course_topic}."
 
-            f"Teach me {current_course_topic} "
-            f"from beginner level with intuition, "
-            f"examples, and engineering explanation."
+            f"\n\nInclude:"
+
+            f"\n- what it is"
+
+            f"\n- why it is important"
+
+            f"\n- key terminology"
+
+            f"\n- one intuitive example"
+
+            f"\n- connection to digital circuits"
+
+            f"\n\nDo not cover advanced topics, derivations,"
+            f" optimization techniques, or complete the chapter."
         )
+
+        st.session_state.pending_course_query = current_course_topic
 
         st.rerun()
 
@@ -113,6 +191,17 @@ if (
     user_question and
     user_question != st.session_state.last_user_query
     ):
+
+    # =========================================================
+    # Conversational Memory Updates
+    # =========================================================
+
+    extract_user_name(user_question)
+    update_conversation_memory(
+        "user",
+        user_question
+    )
+
     # Immediately draw the user's new question on the screen
     with st.chat_message("user"):
         st.write(user_question)
@@ -193,6 +282,10 @@ if (
         st.stop()
 
     elif intent == "clarification":
+
+        update_weak_topics(
+            st.session_state.current_topic
+    )
             
         previous_answer = st.session_state.get(
                 "last_assistant_response",
@@ -201,12 +294,11 @@ if (
 
         try:
             clarification_prompt = build_clarification_prompt(
-                previous_answer,
-                user_question
+                previous_answer
             )
 
             clarification_completion = client.chat.completions.create(
-                model="llama-3.3-70b-versatile",
+                model=GENERATION_MODEL,
                 messages=[
                     {
                         "role": "system",
@@ -272,11 +364,31 @@ if (
         st.session_state.current_topic = (
             pipeline_result["current_topic"]
         )
+
+        update_recent_topics(
+            st.session_state.current_topic
+    )
         
             # --- Prompt Construction ---
 
         learning_profile = (
             st.session_state.learning_profile
+        )
+
+        memory_context = (
+            build_memory_context()
+    )
+
+        # Detect adaptive tutoring behavior mode
+        tutoring_mode = detect_tutoring_mode(
+            user_question
+        )
+
+        # Build reasoning scaffold
+        reasoning_scaffold = (
+            build_reasoning_scaffold(
+                user_question
+            )
         )
 
         messages = [
@@ -286,7 +398,10 @@ if (
                     build_system_prompt(
                         learning_profile,
                         complexity,
-                        st.session_state.current_topic
+                        st.session_state.current_topic,
+                        tutoring_mode,
+                        reasoning_scaffold,
+                        memory_context
                     )
                 )
             }
@@ -304,24 +419,45 @@ if (
 
         # --- Add Current Query ---
 
+        actual_question = user_question
+
+        if (
+            st.session_state.is_course_generation
+            and
+            st.session_state.course_instruction
+        ):
+
+            actual_question = (
+                st.session_state.course_instruction
+            )
+
         messages.append({
             "role": "user",
             "content": (
                 f"REFERENCE KNOWLEDGE:\n{context_text}\n\n"
-                f"USER QUESTION: {user_question}"
+                f"USER QUESTION: {actual_question}"
             )
-        })
+    })
 
     # --- Generate Response ---
         try:
 
             chat_completion = client.chat.completions.create(
-            messages=messages,
-            model="llama-3.3-70b-versatile",
-            temperature=LLM_TEMPERATURE,
-        )
+                messages=messages,
+                model=GENERATION_MODEL,
+                temperature=LLM_TEMPERATURE,
+            )
 
             answer = chat_completion.choices[0].message.content
+
+            if st.session_state.is_course_generation:
+
+                st.session_state.last_lesson_content = answer
+
+            update_conversation_memory(
+                "assistant",
+                    answer
+            )
             st.session_state.last_assistant_response = answer
 
             st.session_state.chat_history.append({
@@ -339,6 +475,13 @@ if (
 
         # --- Display Response ---
             with st.chat_message("assistant"):
+
+                if st.session_state.is_course_generation:
+
+                    st.markdown(
+                        f"### 📖 Lesson Content: {current_course_topic}"
+                )
+
                 st.markdown(answer)
 
                 visuals = retrieve_visuals(user_question)
@@ -352,6 +495,8 @@ if (
                 st.divider()
                 
                 if st.session_state.is_course_generation:
+
+                    st.session_state.last_lesson_content = answer
 
                     initialize_quiz(current_course_topic)
 

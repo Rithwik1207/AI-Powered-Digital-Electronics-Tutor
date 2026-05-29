@@ -37,8 +37,22 @@ def initialize_session_state():
 
         "quiz_submitted": False,
 
-        "is_course_generation": False
-        
+        "is_course_generation": False,
+
+        "user_name": None,
+
+        "recent_topics": [],
+
+        "weak_topics": {},
+
+        "conversation_memory": [],
+
+        "last_lesson_content": "",
+
+        "topic_summary": "",
+
+        "course_instruction": None
+
     }
 
     for key, value in defaults.items():

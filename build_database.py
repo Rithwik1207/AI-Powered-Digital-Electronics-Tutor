@@ -46,10 +46,36 @@ def extract_text_from_pdf(path):
         full_text += page.get_text()
     return full_text
 # This function uses a regex pattern to identify textbook-style section headings (e.g., "1.1 Introduction") and splits the text into sections based on these headings. Each section is stored as a dictionary with a "title" and "content". If no headings are found, it returns the entire text as a single section.
+def clean_extracted_text(text):
+
+    # Normalize excessive whitespace/newlines
+    text = re.sub(r"\s+", " ", text)
+
+    # Remove isolated OCR noise characters
+    text = re.sub(r"\b[A-Z]\b", " ", text)
+
+    # Remove unusual OCR symbols
+    text = re.sub(r"[^a-zA-Z0-9\s\.,:\-\(\)=/%]", " ", text)
+
+    # Collapse repeated OCR words
+    text = re.sub(r"\b(\w+)( \1\b)+", r"\1", text)
+
+    # Re-normalize spacing after cleanup
+    text = re.sub(r"\s+", " ", text)
+
+    return text.strip()
 def split_into_sections(text):
 
     # Regex pattern for textbook-style headings
-    pattern = r"\n\d+\.\d+\s+[A-Z][^\n]*"
+   # Detect common textbook-style headings
+    pattern = (
+        r"(?:\n|^)"
+        r"("
+        r"\d+(?:\.\d+)*\s+[A-Z][^\n]*"      # 3.4 Clock Skew
+        r"|[A-Z][A-Z\s\-]{4,}"              # SETUP TIME
+        r"|[A-Z][a-z]+(?:\s+[A-Z][a-z]+)+"  # Hold Violations
+        r")"
+    )
 
     matches = list(re.finditer(pattern, text))
 
@@ -70,12 +96,46 @@ def split_into_sections(text):
 
         section_text = text[start:end].strip()
 
-        section_title = matches[i].group().strip()
+        section_title = matches[i].group(1).strip()
+
+        # Normalize extracted heading
+        section_title = re.sub(
+            r"\s+",
+            " ",
+        section_title
+        ).strip()
+
+        # Skip noisy textbook headers/footers
+        invalid_heading_patterns = [
+
+            r"^Digital Design",
+
+            r"^CMOS VLSI",
+
+            r"^Page \d+",
+
+            r"^\d+$",
+
+            r"^Chapter \d+",
+
+            r"^Figure \d+",
+
+            r"^Table \d+"
+        ]
 
         sections.append({
             "title": section_title,
             "content": section_text
         })
+
+        # Ignore invalid/non-semantic headings
+        if any(
+
+            re.search(pattern, section_title)
+
+            for pattern in invalid_heading_patterns
+        ):
+            continue
 
     return sections
 
@@ -148,18 +208,35 @@ for pdf in PDF_SOURCES:
         pdf_path
     )
 
-    chunks = create_recursive_chunks(
+    # Clean extracted textbook text before chunking
+    raw_book_text = clean_extracted_text(
+        raw_book_text
+    )
 
-        raw_book_text,
+    # Split textbook into semantic sections first
+sections = split_into_sections(
+    raw_book_text
+)
 
-        source_name,
+# Create chunks section-by-section
+for section in sections:
+
+    section_title = section["title"]
+
+    section_content = section["content"]
+
+    section_chunks = create_recursive_chunks(
+
+        section_content,
+
+        section_title,
 
         subject_name,
 
         difficulty_level
     )
 
-    text_chunks.extend(chunks)
+    text_chunks.extend(section_chunks)
 
 print(
     f"\nTotal chunks created: "

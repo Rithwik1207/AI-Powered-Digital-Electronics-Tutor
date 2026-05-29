@@ -1,10 +1,45 @@
+"""
+=========================================================
+QUIZ UI MODULE
+=========================================================
+
+Purpose:
+--------
+Handles quiz rendering, answer collection,
+evaluation triggering, and feedback display.
+
+Responsibilities:
+-----------------
+- Render quiz questions
+- Collect student responses
+- Trigger quiz evaluation
+- Display educational feedback
+
+This module does NOT:
+--------------------
+- generate quiz questions
+- evaluate answers
+- manage course progression
+
+Those responsibilities belong to:
+- quiz_generator.py
+- quiz_evaluator.py
+- course_manager.py
+
+Project Role:
+-------------
+Educational Assessment Layer
+
+=========================================================
+"""
 import streamlit as st
 from app.quizzes.quiz_generator import (
     generate_quiz
 )
 
 from app.quizzes.quiz_evaluator import (
-    evaluate_answer
+    evaluate_answer,
+    generate_topic_summary
 )
 
 def initialize_quiz(current_course_topic):
@@ -12,8 +47,9 @@ def initialize_quiz(current_course_topic):
     if not st.session_state.quiz_questions:
 
         quiz = generate_quiz(
-            current_course_topic
-        )
+            current_course_topic,
+            st.session_state.last_lesson_content
+    )
 
         st.session_state.quiz_questions = quiz
 
@@ -79,34 +115,21 @@ def render_quiz_ui(current_course_topic):
                 feedback_results.append(feedback)
 
             st.session_state.quiz_feedback = (
-                feedback_results
-            )
+                    feedback_results
+    )
+
+            summary = generate_topic_summary(
+
+                current_course_topic,
+
+                st.session_state.last_lesson_content,
+
+                "\n\n".join(feedback_results)
+        )
+
+            st.session_state.topic_summary = summary
 
             st.session_state.quiz_submitted = True
-
-            feedback_text = (
-                "# 📘 Evaluation Feedback\n\n"
-            )
-
-            for i, feedback in enumerate(
-                feedback_results
-            ):
-
-                feedback_text += (
-                    f"## Feedback for Question {i+1}\n\n"
-                    f"{feedback}\n\n"
-                )
-
-            st.session_state.chat_history.append({
-                "role": "assistant",
-                "content": feedback_text
-            })
-
-            st.session_state.quiz_questions = []
-
-            st.session_state.quiz_answers = {}
-
-            st.session_state.quiz_submitted = False
 
             st.rerun()
 
@@ -128,3 +151,11 @@ def render_quiz_ui(current_course_topic):
                 st.markdown(feedback)
 
                 st.divider()
+            
+            st.divider()
+
+            st.subheader("📌 Topic Summary")
+
+            st.info(
+                st.session_state.topic_summary
+    )

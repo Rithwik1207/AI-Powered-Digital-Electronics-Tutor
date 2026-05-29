@@ -1,3 +1,52 @@
+"""
+=========================================================
+RETRIEVAL PIPELINE MODULE
+=========================================================
+
+Purpose:
+--------
+Acts as the central retrieval orchestration layer.
+
+Responsibilities:
+-----------------
+1. Query normalization
+2. Follow-up query reconstruction
+3. Topic tracking
+4. Complexity detection
+5. Hybrid retrieval execution
+6. Structured context generation
+
+Pipeline:
+---------
+User Query
+    ↓
+Normalization
+    ↓
+Follow-up Handling
+    ↓
+Topic Detection
+    ↓
+Complexity Detection
+    ↓
+Hybrid Retrieval
+    ↓
+Context Orchestration
+    ↓
+Return Retrieval Package
+
+Project Role:
+-------------
+Core Retrieval Layer
+
+This module intentionally does NOT:
+- call the LLM
+- render Streamlit UI
+- generate quizzes
+- manage session state
+
+=========================================================
+"""
+
 from app.retrieval.hybrid_search import (
     retrieve_context
 )
@@ -11,7 +60,9 @@ from app.tutoring.intent_router import (
 from app.core.debug import (
     debug_log
 )
-
+from app.retrieval.context_orchestrator import (
+    build_structured_context
+)
 
 def execute_retrieval_pipeline(
 
@@ -22,7 +73,6 @@ def execute_retrieval_pipeline(
     current_topic
 
 ):
-    print("PIPELINE EXECUTING")
 
     rewritten_query = normalize_query(
         user_question
@@ -70,45 +120,14 @@ def execute_retrieval_pipeline(
     )
 
     debug_log(
-    "Retrieved Chunks Count",
+    "Retrieved Chunks Count",   
     len(retrieved_chunks)
     )
 
-    context_text = ""
-
-    for i, chunk in enumerate(retrieved_chunks):
-
-        chunk_text = chunk["text"]
-
-        metadata = chunk["metadata"]
-
-        source = metadata.get(
-            "source",
-            "Unknown"
-        )
-
-        subject = metadata.get(
-            "subject",
-            "Unknown"
-        )
-
-        difficulty = metadata.get(
-            "difficulty",
-            "Unknown"
-        )
-
-        context_text += (
-
-            f"\n--- Retrieved Educational Context {i+1} ---\n"
-
-            f"Source Textbook: {source}\n"
-
-            f"Subject Area: {subject}\n"
-
-            f"Difficulty Level: {difficulty}\n\n"
-
-            f"{chunk_text}\n\n"
-        )
+    # Build structured educational context
+    context_text = build_structured_context(
+        retrieved_chunks
+    )
 
     return {
 

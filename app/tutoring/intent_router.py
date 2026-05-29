@@ -1,3 +1,40 @@
+"""
+=========================================================
+INTENT ROUTING MODULE
+=========================================================
+
+Purpose:
+--------
+Performs lightweight conversational routing.
+
+Responsibilities:
+-----------------
+- Intent detection
+- Query normalization
+- Complexity estimation
+- Follow-up detection
+- Topic validation
+
+Routing Types:
+--------------
+- greeting
+- small_talk
+- clarification
+- ambiguous
+- technical
+
+Design Philosophy:
+------------------
+Rule-based routing was chosen instead of
+LLM-based routing to reduce latency,
+cost, and system complexity.
+
+Project Role:
+-------------
+Conversation Control Layer
+
+=========================================================
+"""
 import re
 # --- Intent Detection & Routing ---
 
@@ -30,6 +67,26 @@ AMBIGUOUS_KEYWORDS = [
     "delay",
     "timing",
     "power"
+]
+
+ADVANCED_KEYWORDS = [
+
+    "timing",
+    "pipeline",
+    "flip-flop",
+    "setup",
+    "hold",
+    "metastability",
+    "clock skew",
+    "synchronizer",
+    "latch",
+    "dynamic logic",
+    "verilog",
+    "power analysis",
+    "noise margin",
+    "propagation delay",
+    "fanout",
+    "critical path"
 ]
 def normalize_query(query):
     return re.sub(r"\s+", " ", query.strip().lower())
@@ -64,26 +121,6 @@ def detect_intent(query):
 def detect_complexity(query):
 
     query = normalize_query(query)
-
-    ADVANCED_KEYWORDS = [
-
-        "timing",
-        "pipeline",
-        "flip-flop",
-        "setup",
-        "hold",
-        "metastability",
-        "clock skew",
-        "synchronizer",
-        "latch",
-        "dynamic logic",
-        "verilog",
-        "power analysis",
-        "noise margin",
-        "propagation delay",
-        "fanout",
-        "critical path"
-    ]
 
     long_query = len(query.split()) > 10
 

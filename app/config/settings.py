@@ -8,11 +8,11 @@ RERANK_MODEL = (
 
 # --- Vector Store Paths ---
 
-FAISS_INDEX_PATH = "vector_index.faiss"
+FAISS_INDEX_PATH = "vector_store/vector_index.faiss"
 
-TEXT_CHUNKS_PATH = "text_chunks.pkl"
+TEXT_CHUNKS_PATH = "vector_store/text_chunks.pkl"
 
-BM25_PATH = "bm25.pkl"
+BM25_PATH = "vector_store/bm25.pkl"
 
 # --- LLM Settings ---
 
@@ -38,6 +38,10 @@ FINAL_ADVANCED_CHUNKS = 2
 
 # --- UI Settings ---
 
-PAGE_TITLE = "VLSI AI Assistant"
+PAGE_TITLE = "Digital and VLSI AI Assistant"
 
 APP_TITLE = "AI Tutor for VLSI and Digital Design"
+
+# --- Generation Model ---
+
+GENERATION_MODEL = "openai/gpt-oss-120b"

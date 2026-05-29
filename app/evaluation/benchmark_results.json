@@ -1,0 +1,19 @@
+{
+    "evaluation_date": "",
+    "model": "llama-3.3-70b-versatile",
+
+    "metrics": {
+
+        "retrieval_relevance": "",
+
+        "hallucination_resistance": "",
+
+        "tutoring_clarity": "",
+
+        "engineering_accuracy": "",
+
+        "conversational_coherence": ""
+    },
+
+    "notes": ""
+}

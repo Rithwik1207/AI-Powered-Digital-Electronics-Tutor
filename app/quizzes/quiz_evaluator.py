@@ -22,28 +22,42 @@ def evaluate_answer(
 ):
 
     prompt = f"""
-    You are evaluating a beginner engineering student.
+            You are a Digital Electronics tutor reviewing a student's answer.
 
-    Topic:
-    {topic}
+            Topic:
+            {topic}
 
-    Question:
-    {question}
+            Question:
+            {question}
 
-    Student Answer:
-    {student_answer}
+            Student Answer:
+            {student_answer}
 
-    Evaluate:
-    1. Conceptual correctness
-    2. Missing understanding
-    3. Misconceptions
-    4. Confidence level
+            Respond using exactly this format:
 
-    Then:
-    - Give short constructive feedback
-    - Explain what the student missed
-    - Keep tone supportive and educational
-    """
+            Assessment:
+            Briefly state whether the answer is correct, partially correct, or incorrect.
+
+            Feedback:
+            Explain what the student got right and what is missing.
+
+            Better Answer:
+            Provide a concise improved answer that would score well.
+
+            Key Concept:
+            State the most important concept the student should remember.
+
+            Guidelines:
+            - Be concise.
+            - Be educational.
+            - Do not assign scores.
+            - Do not use examiner language.
+            - Do not use phrases like:
+            "An engineer would think..."
+            "Conceptual correctness..."
+            "Understanding level..."
+            - Speak like a tutor giving feedback.
+            """ 
 
     completion = client.chat.completions.create(
 
@@ -57,6 +71,64 @@ def evaluate_answer(
         ],
 
         temperature=0.4
+    )
+
+    return (
+        completion
+        .choices[0]
+        .message
+        .content
+    )
+def generate_topic_summary(
+    topic,
+    lesson_content,
+    quiz_feedback
+):
+
+    prompt = f"""
+        You are an engineering tutor.
+
+        Topic:
+        {topic}
+
+        Lesson Content:
+        {lesson_content}
+
+        Quiz Feedback:
+        {quiz_feedback}
+
+        Create a concise topic completion summary.
+
+        Use exactly this structure:
+
+        📌 What You Learned
+        - ...
+
+        📌 Areas Needing Reinforcement
+        - ...
+
+        📌 Prepare For Next Topic
+        - ...
+
+        Rules:
+        - Keep under 150 words.
+        - Be educational.
+        - Be concise.
+        - Focus on understanding.
+        """
+
+    completion = client.chat.completions.create(
+
+        model=LLM_MODEL,
+
+        messages=[
+            {
+                "role": "user",
+                "content": prompt
+            }
+        ],
+
+        temperature=0.3
     )
 
     return (

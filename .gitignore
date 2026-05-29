@@ -1,17 +1,43 @@
+# Environment Variables
+.env
+
+# Python
 __pycache__/
 *.pyc
 *.pyo
-*.pyd
 
-.env
+# Virtual Environments
 venv/
 .venv/
+env/
 
+# Streamlit
+.streamlit/
 
-*.pdf
+# FAISS + Retrieval Artifacts
+*.faiss
+*.pkl
 
+# Logs
+*.log
+retrieval_logs/
 
+# IDE
+.vscode/
+.idea/
+
+# OS Files
 .DS_Store
 Thumbs.db
 
-.streamlit/secrets.toml
+# Evaluation Results
+evaluation/benchmark_results.json
+
+# Source Educational Material
+data/
+
+# Retrieval Diagnostics
+retrieval_traces/
+
+# Retrieval Database
+vector_store/

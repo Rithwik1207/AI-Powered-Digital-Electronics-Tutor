@@ -15,21 +15,31 @@ client = Groq(
 )
 
 
-def generate_quiz(topic):
+def generate_quiz(
+    topic,
+    lesson_content
+    ):
 
     prompt = f"""
-    Generate 3 beginner-friendly conceptual quiz questions
-    for the topic:
+        You are creating a quiz for a student.
 
-    {topic}
+        Topic:
+        {topic}
 
-    Rules:
-    - Questions should test conceptual understanding
-    - Avoid overly theoretical or memorization-based questions
-    - Keep questions concise
-    - Focus on intuition and engineering understanding
-    - Return only the questions
-    """
+        Lesson Content:
+        {lesson_content}
+
+        Generate 3 conceptual questions.
+
+        Rules:
+
+        - Only ask about concepts explicitly taught in the lesson.
+        - Do not ask about topics that were not covered.
+        - Test understanding rather than memorization.
+        - Start easy and gradually increase difficulty.
+        - Keep questions short.
+        - Return only the questions.
+        """
 
     completion = client.chat.completions.create(
 
