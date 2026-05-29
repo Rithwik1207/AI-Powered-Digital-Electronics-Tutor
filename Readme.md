@@ -38,7 +38,7 @@ The system evolved from a simple RAG chatbot into a modular educational AI platf
 
 # System Flow
 
-```text
+
                          User Query
                               │
                               ▼
@@ -91,26 +91,25 @@ The system evolved from a simple RAG chatbot into a modular educational AI platf
 
 ---
 
-# Retrieval Pipeline
+  # Retrieval Pipeline
 
-```text
-User Query
-    ↓
-Intent Routing
-    ↓
-Query Reconstruction
-    ↓
-Hybrid Retrieval
-(FAISS + BM25)
-    ↓
-Cross-Encoder Reranking
-    ↓
-Confidence Gating
-    ↓
-Structured Context Generation
-    ↓
-LLM Tutoring Response
-```
+                                    User Query
+                                          ↓
+                                    Intent Routing
+                                          ↓
+                                    Query Reconstruction
+                                          ↓
+                                    Hybrid Retrieval
+                                    (FAISS + BM25)
+                                          ↓
+                                    Cross-Encoder Reranking
+                                          ↓
+                                    Confidence Gating
+                                          ↓
+                                    Structured Context Generation
+                                          ↓
+                                    LLM Tutoring Response
+                                    
 
 ---
 
