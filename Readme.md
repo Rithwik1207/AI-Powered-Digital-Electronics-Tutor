@@ -36,9 +36,58 @@ The system evolved from a simple RAG chatbot into a modular educational AI platf
 
 ---
 
-# System Architecture
+# System Flow
 
-![Architecture Diagram](assets/architecture.png)
+```text
+                         User Query
+                              │
+                              ▼
+                     Intent Detection
+                              │
+                              ▼
+                   Query Reconstruction
+                              │
+                              ▼
+                    Hybrid Retrieval
+                   (FAISS + BM25)
+                              │
+                              ▼
+                 Cross-Encoder Reranking
+                              │
+                              ▼
+                    Confidence Gating
+                              │
+                              ▼
+                Context Orchestration
+                              │
+                              ▼
+                      Prompt Builder
+                              │
+                              ▼
+                     GPT-OSS-120B
+                              │
+                              ▼
+                      Tutor Response
+                              │
+            ┌─────────────────┼─────────────────┐
+            ▼                                   ▼
+      Conversational                     Course Mode
+          Memory                               │
+                                                ▼
+                                      Learning Objectives
+                                                │
+                                                ▼
+                                         Lesson Content
+                                                │
+                                                ▼
+                                           Quiz Generation
+                                                │
+                                                ▼
+                                          Answer Evaluation
+                                                │
+                                                ▼
+                                           Topic Summary
+
 
 ---
 
