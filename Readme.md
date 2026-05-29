@@ -3,6 +3,13 @@
 An educational AI tutoring platform that combines Retrieval-Augmented Generation (RAG), Hybrid Retrieval, Cross-Encoder Reranking, Adaptive Tutoring, Conversational Memory, and Educational Diagnostics to support learning in Digital Electronics and VLSI Design.
 
 ---
+## Live Demo
+
+🚀 Try the application here:
+
+**https://ai-powered-digital-electronics-tutor.streamlit.app/**
+
+---
 
 # Overview
 
@@ -258,7 +265,7 @@ The system was evaluated using benchmark queries covering:
 
 Evaluation artifacts are stored in:
 
-```text
+```
 evaluation/
 ├── benchmark_queries.json
 ├── benchmark_results.json

@@ -14,10 +14,6 @@ env/
 # Streamlit
 .streamlit/
 
-# FAISS + Retrieval Artifacts
-*.faiss
-*.pkl
-
 # Logs
 *.log
 retrieval_logs/
