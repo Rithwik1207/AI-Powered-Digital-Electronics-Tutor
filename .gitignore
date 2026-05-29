@@ -39,5 +39,3 @@ data/
 # Retrieval Diagnostics
 retrieval_traces/
 
-# Retrieval Database
-vector_store/
